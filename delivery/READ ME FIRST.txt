@@ -1,0 +1,25 @@
+BETWAY QA HUB
+
+STEP 1 - INSTALL NODE.JS (one time only)
+  Windows / Mac:  go to https://nodejs.org, download the LTS version,
+                  open it and click Next until it finishes.
+  Linux:          install "nodejs" (version 18 or newer) from your
+                  software manager.
+
+STEP 2 - EXTRACT THE ZIP
+  Windows:  right-click the zip > Extract All
+  Mac:      double-click the zip
+
+STEP 3 - START THE HUB
+  Windows:  double-click  start-windows
+  Mac:      double-click  start-mac
+  Linux:    open a terminal in this folder and run  sh start-linux.sh
+
+The hub opens in your browser. If it doesn't, go to http://localhost:8080
+Keep the black/white window open while you use it. Close it to stop.
+
+IF YOUR COMPUTER BLOCKS THE START FILE
+  Windows:  click More info > Run anyway
+  Mac:      System Settings > Privacy & Security > Open Anyway,
+            then double-click start-mac again
+  Still blocked? Your IT team may need to allow it.

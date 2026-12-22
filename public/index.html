@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betway Africa QA hub</title>
+<meta name="claude:search" content="An interactive QA knowledge hub built from eight regional Betway knowledge acquisition documents and a shared sports markets guide. Compare which features each region documents in a matrix, browse every section with its screenshots, search the full text, review document health findings, and ask an AI assistant that answers across regions with links to the source sections. Sections can generate test scenarios, a Playwright draft, a new-joiner summary, a quiz or a cross-region comparison. Dark header with green accents, like a documentation portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f0d);--ink:light-dark(#0d110e,#eef2ef);--mute:light-dark(#5b645e,#9aa59d);--line:light-dark(#e3e7e4,#232a25);--soft:light-dark(#f3f6f4,#151a16);--g:#00a826;--gd:light-dark(#007a1c,#3fd35e);--gs:light-dark(#e6f7ea,#0f2a16);--head:#050806;--warn:light-dark(#b45309,#f0a54a);--ws:light-dark(#fff4e5,#2a1d0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:108%;line-height:1.08;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+a{color:var(--gd)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--head);color:#fff;padding:14px max(2.5vw,16px) 0}
+.tr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(24px,3vw,34px);font-weight:800}
+.top h1 b{color:var(--g);font-weight:800}
+.meta{color:var(--mute);font-size:14px}
+.top .meta{color:#a9b3ac}
+.regs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
+.reg{flex:none;border:0;background:#141a16;color:#cfd6d1;border-radius:10px 10px 0 0;padding:10px 14px;min-height:44px;font-size:14px;text-align:left;line-height:1.2}
+.reg small{display:block;color:#7d877f;font-size:12px}
+.reg[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.reg[aria-pressed=true] small{color:var(--gd)}
+.reg.all{font-weight:600}
+</style>
+<header class="top">
+ <div class="tr">
+  <div><h1>Betway Africa <b>QA knowledge hub</b></h1>
+  <div class="meta">8 regional knowledge acquisition documents and the Sports markets guide</div></div>
+  <div class="meta">Prototype · Synapse</div>
+ </div>
+ <nav class="regs" id="regs" aria-label="Regions"></nav>
+</header>
+
+<style>
+.tabs{display:none}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr) 380px;height:calc(100% - var(--hh,120px))}
+.app>*{overflow:auto}
+.nav{border-right:1px solid var(--line);background:var(--soft)}
+.sbox{position:sticky;top:0;background:var(--soft);padding:12px;border-bottom:1px solid var(--line);z-index:1}
+.sbox input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.sbox p{margin:6px 2px 0;font-size:13px;color:var(--mute)}
+.tree{list-style:none;margin:0;padding:6px 6px 24px}
+.tree button{display:flex;gap:8px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;font-size:14px;line-height:1.3;min-height:36px;align-items:baseline}
+.tree button:hover{background:var(--line)}
+.tree button[aria-current=true]{background:var(--gs);color:var(--gd);font-weight:600}
+.tree .n{color:var(--mute);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+.tree .h{margin-left:auto;flex:none;font-size:12px;background:var(--g);color:#fff;border-radius:99px;padding:0 7px}
+.tree .ov{font-weight:600}
+.tree .grp{font-size:12px;color:var(--mute);padding:12px 8px 2px;font-weight:600}
+@media(max-width:1180px){.app{grid-template-columns:240px minmax(0,1fr) 330px}}
+@media(max-width:980px){
+ .tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+ .tabs button{flex:1;border:0;background:none;padding:12px;min-height:48px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+ .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--g)}
+ .app{display:block;height:auto}.app>*{overflow:visible}
+ .app>[data-pane]:not(.on){display:none}
+ .nav{border:0}
+}
+</style>
+<div class="tabs" role="tablist" id="tabs">
+ <button role="tab" data-t="nav" aria-selected="false">Browse</button>
+ <button role="tab" data-t="read" aria-selected="true">Read</button>
+ <button role="tab" data-t="ai" aria-selected="false">Ask AI</button>
+</div>
+<div class="app" id="app">
+ <aside class="nav" data-pane="nav">
+  <div class="sbox"><input id="q" type="search" placeholder="Search…" autocomplete="off" aria-label="Search"><p id="qn">Loading…</p></div>
+  <ul class="tree" id="tree"></ul>
+ </aside>
+
+<style>
+.read{padding:clamp(18px,3vw,36px) clamp(16px,3vw,44px) 60px}
+.wrap{max-width:900px;margin:0 auto}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.read h2{font-size:clamp(30px,4vw,46px);font-weight:800;margin-bottom:14px}
+.lead{max-width:64ch;margin:0 0 20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.acts button,.btn{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:9px 15px;min-height:44px;font-size:14px;font-weight:500}
+.acts button:hover,.btn:hover{border-color:var(--g)}
+.acts .pri,.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.tc{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;margin-bottom:18px;padding:10px 14px;background:var(--gs);border-radius:10px}
+.tc.no{background:var(--ws)}
+.body p{margin:0 0 12px;max-width:70ch}
+.body ul{margin:0 0 14px;padding-left:22px;max-width:70ch}
+.body li{margin:3px 0}
+.shot{display:block;margin:6px 0 20px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);max-width:100%;cursor:zoom-in}
+.shot img{display:block;max-width:100%;height:auto;background:var(--soft)}
+mark{background:#ffe066;color:#111;border-radius:3px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+.pn button{max-width:48%;text-align:left}
+.out{border:1px solid var(--g);border-radius:14px;padding:16px 18px;margin:0 0 22px;background:var(--bg);position:relative}
+.out h4{margin:0 0 8px;font-size:13px;color:var(--gd);font-weight:600;padding-right:40px}
+.out .x{position:absolute;top:6px;right:6px;border:0;background:none;min-width:44px;min-height:44px;font-size:20px;color:var(--mute)}
+.off{font-size:14px;color:var(--mute);background:var(--soft);border-radius:10px;padding:10px 12px}
+.sh{font-size:24px;font-weight:800;margin:32px 0 4px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:4px solid var(--g);margin:0 0 26px}
+.kp div{padding:14px 12px 0 0}
+.kp b{display:block;font:800 clamp(26px,3.2vw,40px)/1 Archivo,Inter,sans-serif;font-stretch:110%}
+.kp span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+ <main class="read on" data-pane="read" id="read"><div class="wrap" id="view"><p class="meta">Loading the regional documents…</p></div></main>
+
+<style>
+.aip{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg)}
+.aih{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.aih h3{font-size:22px;font-weight:800}
+.aih p{margin:4px 0 8px;font-size:14px;color:var(--mute)}
+.aih select{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:44px;width:100%}
+.log{flex:1;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:100%;font-size:15px}
+.m.u{align-self:flex-end;background:var(--head);color:#fff;border-radius:14px 14px 4px 14px;padding:9px 13px;max-width:88%}
+.m.a{border-left:3px solid var(--g);padding:2px 0 2px 12px}
+.sug{display:flex;flex-direction:column;gap:8px}
+.sug button{text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;min-height:44px}
+.sug button:hover{border-color:var(--g)}
+.cite{border:0;background:var(--gs);color:var(--gd);font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;margin:1px;vertical-align:1px;text-align:left}
+.ask{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.ask textarea{flex:1;font-size:16px;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;background:var(--soft)}
+.ask button{border:0;background:var(--g);color:#fff;border-radius:12px;padding:0 16px;font-weight:600;min-height:48px}
+.md p{margin:0 0 8px}.md ul,.md ol{margin:0 0 8px;padding-left:20px}.md h5{font-size:14px;margin:10px 0 4px}
+.md pre{background:var(--head);color:#dfe8e1;border-radius:10px;padding:12px;font-size:13px;position:relative}
+.md pre button{position:absolute;top:6px;right:6px;border:0;background:#1e2620;color:#fff;border-radius:6px;padding:4px 10px;font-size:12px}
+.md code{font-size:.92em}
+</style>
+ <aside class="aip" data-pane="ai">
+  <div class="aih"><h3>Ask the knowledge base</h3><p>Answers come from the documents, with links back to each section.</p>
+   <label class="meta" for="scope">Ask about</label> <select id="scope"></select></div>
+  <div class="log" id="log"><div class="sug" id="sug"></div></div>
+  <form class="ask" id="ask"><textarea id="qa" rows="1" placeholder="e.g. Which regions document Auto Cash Out?" aria-label="Question"></textarea><button type="submit">Ask</button></form>
+ </aside>
+</div>
+
+<style>
+dialog{border:0;padding:0;border-radius:14px;max-width:min(1100px,96vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000b}
+.lb{display:grid;grid-template-columns:minmax(0,1fr) 320px;max-height:90vh}
+.lb>div{overflow:auto}
+.lb img{display:block;width:100%;height:auto}
+.lbs{padding:16px;border-left:1px solid var(--line)}
+@media(max-width:760px){.lb{grid-template-columns:1fr}.lbs{border:0}}
+/* matrix */
+.mx{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px}
+.mx table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.mx th,.mx td{padding:0;border-bottom:1px solid var(--line);text-align:center}
+.mx thead th{position:sticky;top:0;background:var(--bg);z-index:2;padding:8px 2px;font-size:12px;color:var(--mute);font-weight:600}
+.mx thead th button{border:0;background:none;font:inherit;color:inherit;min-height:32px;padding:0 4px}
+.mx td:first-child,.mx th:first-child{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;min-width:11em;max-width:16em}
+.mx thead th:first-child{z-index:3}
+.mx td:first-child button{border:0;background:none;text-align:left;padding:8px 10px;width:100%;min-height:40px;font-size:14px}
+.mx td:first-child button:hover{color:var(--gd)}
+.mx td:first-child small{color:var(--mute);margin-left:4px}
+.mx .ar td{background:var(--soft);text-align:left;padding:8px 10px;font-weight:600;font-size:13px;color:var(--mute)}
+.mx .c{border:0;background:none;width:100%;min-height:40px;min-width:40px;font-size:15px}
+.mx .y{color:var(--g)}.mx .y:hover{background:var(--gs)}
+.mx .no{color:var(--line);font-size:13px}
+.tg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.tg label{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+.tg input{width:20px;height:20px;accent-color:var(--g)}
+/* findings */
+.hl{display:flex;flex-direction:column;gap:10px}
+.hl>div{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:12px;padding:14px;border-radius:12px;background:var(--ws)}
+.hl>div.ok{background:var(--gs)}
+.hl>div>b{font:800 28px/1 Archivo,Inter,sans-serif;color:var(--warn)}
+.hl>div.ok>b{color:var(--gd);font-size:22px}
+.hl h4{margin:0 0 2px;font-size:16px}.hl p{margin:0 0 6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.bars{display:flex;flex-direction:column;gap:2px}
+.bars button{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;border:0;background:none;padding:6px 4px;border-radius:8px;text-align:left;font-size:14px;min-height:40px}
+.bars button:hover{background:var(--soft)}
+.bars i{display:block;height:14px;background:var(--g);border-radius:3px}
+.bars i.old{background:var(--warn)}
+.bars b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:600px){.bars button{grid-template-columns:minmax(0,1fr) 5.5em}.bars i{grid-column:1/-1;grid-row:2}}
+.ht{width:100%;border-collapse:collapse;font-size:14px}
+.ht th,.ht td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ht th{font-size:12px;color:var(--mute);font-weight:600}
+.ht td.w{color:var(--warn);font-weight:600}
+.vh{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.vh li{display:flex;flex-direction:column;padding:8px 12px;border-left:3px solid var(--g);background:var(--soft);font-size:13px;min-width:8em}
+.vh li span{color:var(--mute)}
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.fc>div{border:1px solid var(--line);border-radius:12px;padding:14px}
+.fc>div.miss{background:var(--soft);border-style:dashed}
+.fc h4{margin:0 0 4px;font-size:16px}
+.fc p{margin:0 0 8px;font-size:14px}
+.qz{margin-bottom:12px}.qz .btn{display:block;width:100%;text-align:left;margin:4px 0;border-radius:10px}
+.noai .acts,.noai .aib{display:none}
+@media(max-width:600px){table.ht{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<dialog id="dlg"><div class="lb"><div><img id="lbi" alt=""></div><div class="lbs"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="lbt"></b><button class="btn" id="lbc">Close</button></div><p class="meta" id="lbm"></p><button class="btn pri aib" id="lba" style="display:none">Explain this screen with AI</button><div id="lbo" class="md" style="margin-top:12px"></div></div></div></dialog>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let IDX=[],RC={},DATA={},view={k:'all'},query='',sample=null,imgOK=false,hist=[];
+const REGIONS=()=>IDX.filter(r=>r.code!=='sp');
+const nm=c=>RC[c]?RC[c].name:c;
+
+/* ---------- features across regions ---------- */
+const SYN={'deposit funds':'deposit','withdraw funds':'withdraw','log out':'logout','booking code':'booking codes','bw codes':'booking codes','codes':'booking codes','calculations':'cash out calculations','homepage soccer':'home'};
+const LABEL={'booking codes':'Booking codes','cash out calculations':'Cash-out calculations','home':'Home','live chat':'Live chat'};
+const SKIP=new Set(['introduction','purpose','betway','overview','description','synapse','synapse and vuvuzela','header','hamburger menu','features','carousel banner','before login','after login','before login hamburger menu','after login hamburger menu','my account','elements of tote','filter','future','past results','tote boards','working of tote','fixed odds','jackpot','tote','elements of soccer tote','working of soccer tote','active bonus','inactive bonus','sports bonus','south africa','botswana','ghana','malawi','mozambique','nigeria','tanzania','zambia']);
+const AREA_ORDER=['Login and sign-up','Account and menu','Betting features','Products and games','Footer'];
+const fkey=t=>{const k=t.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();return SYN[k]||k};
+const slug=k=>k.replace(/\s+/g,'-');
+let FEAT=[],FBY={};
+const buildFeat=()=>{const F={};
+ REGIONS().forEach(r=>r.toc.forEach(([id,num,title,depth,area],i)=>{const k=fkey(title);if(!k||SKIP.has(k))return;
+  const f=F[k]||(F[k]={k,label:LABEL[k]||title.replace(/\s+/g,' ').trim(),areas:{},pos:[],at:{}});
+  if(!f.at[r.code])f.at[r.code]=id;f.areas[area]=(f.areas[area]||0)+1;f.pos.push(i/r.toc.length)}));
+ FEAT=Object.values(F).map(f=>{f.area=Object.entries(f.areas).sort((a,b)=>b[1]-a[1])[0][0];f.p=f.pos.reduce((a,b)=>a+b,0)/f.pos.length;f.n=Object.keys(f.at).length;return f})
+  .filter(f=>AREA_ORDER.includes(f.area)).sort((a,b)=>AREA_ORDER.indexOf(a.area)-AREA_ORDER.indexOf(b.area)||a.p-b.p);
+ FEAT.forEach(f=>FBY[slug(f.k)]=f)};
+const featOf=(code,sec)=>{const f=FBY[slug(fkey(sec.title))];return f&&f.at[code]?f:null};
+
+/* ---------- text helpers ---------- */
+const inl=s=>{let h=esc(s);
+ h=h.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,(m,t,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+t.replace(/\*/g,'')+'</a>');
+ return h.replace(/\*\*\s*([^*]+?)\s*\*\*/g,'<b>$1</b>').replace(/\*([^*\s][^*]*?)\*/g,'<i>$1</i>').replace(/\*/g,'')};
+const plain=s=>s.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*/g,'');
+const textOf=s=>s.blocks.filter(b=>b.t!=='img').map(b=>(b.t==='li'?'- ':'')+plain(b.x)).join('\n');
+const fdate=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null};
+const fmt=d=>d?d.toLocaleDateString(undefined,{month:'short',year:'numeric'}):'no date';
+
+/* ---------- AI answer markdown, escaped first ---------- */
+const mi=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+ .replace(/\[((?:[a-z]{2}-s\d+)(?:\s*[,;]\s*[a-z]{2}-s\d+)*)\]/g,(m,ids)=>ids.split(/\s*[,;]\s*/).map(cite).join(''));
+const cite=ref=>{const [c,id]=ref.split('-');const r=RC[c];if(!r)return'';const t=r.toc.find(x=>x[0]===id);if(!t)return'';return '<button type="button" class="cite" data-go="'+c+'-'+id+'">'+esc((c==='sp'?'':r.name+' · ')+(t[1]?t[1]+' ':'')+t[2])+'</button>'};
+const md=src=>{let out='';String(src).split(/```/).forEach((p,i)=>{
+  if(i%2){out+='<pre><button type="button" data-copy>Copy</button><code>'+esc(p.replace(/^[a-zA-Z]*\n/,''))+'</code></pre>';return}
+  let list=null;p.split('\n').forEach(l=>{const t=l.trim();const li=t.match(/^(?:[-*•]|\d+[.)])\s+(.*)/);
+   if(li){if(!list){list=/^\d/.test(t)?'ol':'ul';out+='<'+list+'>'}out+='<li>'+mi(li[1])+'</li>';return}
+   if(list){out+='</'+list+'>';list=null}if(!t)return;const h=t.match(/^#{1,6}\s+(.*)/);out+=h?'<h5>'+mi(h[1])+'</h5>':'<p>'+mi(t)+'</p>'});
+  if(list)out+='</'+list+'>'});return out};
+
+/* ---------- data loading ---------- */
+const load=c=>DATA[c]||(DATA[c]=fetch('d/'+c+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{d.by={};d.sections.forEach(s=>d.by[s.id]=s);addIdx(c,d);return d}).catch(e=>{delete DATA[c];throw e}));
+const loadAll=()=>Promise.all(IDX.map(r=>load(r.code)));
+const URLS={},BLOBS={},got={};
+const loadImgs=async(c,s)=>{if(!s.imgs||!s.b)return;if(!got[s.b])got[s.b]=fetch('b/'+s.b+'.json').then(r=>r.json()).then(o=>{for(const k in o){if(URLS[k])continue;const bin=atob(o[k]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);BLOBS[k]=new Blob([a],{type:'image/webp'});URLS[k]=URL.createObjectURL(BLOBS[k])}}).catch(()=>{delete got[s.b]});
+ await got[s.b];document.querySelectorAll('img[data-k]').forEach(im=>{const u=URLS[im.dataset.k];if(u&&!im.src)im.src=u})};
+
+/* ---------- retrieval index over every loaded section ---------- */
+const tok=s=>s.toLowerCase().match(/[a-z0-9]+/g)||[];
+const STOP=new Set('the a an and or to of in on for is are be by it this that with how what which where when do does can i you from as at user users region regions betway'.split(' '));
+const DOCS=[],DF={};
+const addIdx=(c,d)=>d.sections.forEach(s=>{if(!s.blocks.length)return;const tf={};for(const w of tok(s.title))tf[w]=(tf[w]||0)+3;let n=0;for(const w of tok(textOf(s))){tf[w]=(tf[w]||0)+1;n++}for(const w in tf)DF[w]=(DF[w]||0)+1;DOCS.push({c,s,tf,len:n+tok(s.title).length*3})});
+const retrieve=(q,scope,k)=>{const qs=tok(q).filter(w=>!STOP.has(w)&&w.length>1);const N=DOCS.length,avg=DOCS.reduce((a,b)=>a+b.len,0)/N;
+ const names=REGIONS().filter(r=>q.toLowerCase().includes(r.name.toLowerCase())).map(r=>r.code);
+ return DOCS.filter(d=>scope==='all'?(names.length?names.includes(d.c)||d.c==='sp':true):d.c===scope).map(d=>{let s=0;for(const w of qs){const f=d.tf[w];if(!f)continue;const idf=Math.log(1+(N-DF[w]+.5)/(DF[w]+.5));s+=idf*f*2.2/(f+1.2*(.25+.75*d.len/avg))}return[s,d]}).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,k).map(a=>a[1])};
+const excerpt=(c,s,n)=>'['+c+'-'+s.id+'] '+nm(c)+' · '+(s.num?s.num+' ':'')+s.title+'\n'+textOf(s).slice(0,n);
+
+/* ---------- header, tree ---------- */
+const hh=()=>document.documentElement.style.setProperty('--hh',$('.top').offsetHeight+'px');
+const cur=()=>view.c||'all';
+const drawRegs=()=>{const c=cur();$('#regs').innerHTML='<button class="reg all" data-go="all" aria-pressed="'+(c==='all')+'">All regions<small>Compare '+REGIONS().length+'</small></button>'+IDX.map(r=>'<button class="reg" data-go="'+r.code+'" aria-pressed="'+(c===r.code)+'">'+esc(r.name)+'<small>'+(r.code==='sp'?'Shared guide · '+r.toc.length+' sports':esc(r.last?r.last[0]:'')+' · '+fmt(fdate(r.last&&r.last[3])))+'</small></button>').join('');hh()};
+const terms=()=>query.toLowerCase().split(/\s+/).filter(w=>w.length>1);
+const hits=s=>{const t=terms();if(!t.length)return 0;const hay=(s.title+' '+textOf(s)).toLowerCase();if(!t.every(w=>hay.includes(w)))return 0;let n=0;for(const w of t){let i=0;while((i=hay.indexOf(w,i))>-1){n++;i+=w.length}}return n};
+const row=(c,id,num,title,depth,h,on)=>'<li><button data-go="'+c+'-'+id+'" aria-current="'+!!on+'" style="padding-left:'+(8+Math.max(0,depth-1)*12)+'px"><span class="n">'+esc(num)+'</span><span>'+esc(title)+'</span>'+(h?'<span class="h">'+h+'</span>':'')+'</button></li>';
+const drawTree=async()=>{const c=cur(),t=terms();
+ if(t.length){$('#qn').textContent='Searching…';
+  const codes=c==='all'?IDX.map(r=>r.code):[c];await Promise.all(codes.map(load));let html='',n=0;
+  for(const k of codes){const d=await load(k);const rs=d.sections.map(s=>[s,hits(s)]).filter(x=>x[1]);if(!rs.length)continue;n+=rs.length;
+   if(codes.length>1)html+='<li class="grp">'+esc(nm(k))+'</li>';html+=rs.map(([s,h])=>row(k,s.id,s.num,s.title,1,h,view.c===k&&view.id===s.id)).join('')}
+  $('#tree').innerHTML=html||'<li class="grp">No matches</li>';$('#qn').textContent=n+' sections match'+(c==='all'?' across all documents':' in '+nm(c));return}
+ if(c==='all'){$('#tree').innerHTML='<li><button class="ov" data-go="all" aria-current="'+(view.k==='all')+'">Feature matrix and health</button></li><li class="grp">Regions</li>'+IDX.map(r=>'<li><button data-go="'+r.code+'"><span>'+esc(r.name)+'</span><span class="n" style="margin-left:auto">'+r.toc.length+' sections</span></button></li>').join('')+'<li class="grp">Features in 2 to 7 regions</li>'+FEAT.filter(f=>f.n>1&&f.n<REGIONS().length).map(f=>'<li><button data-go="f-'+slug(f.k)+'" aria-current="'+(view.f===f)+'"><span>'+esc(f.label)+'</span><span class="n" style="margin-left:auto">'+f.n+'/'+REGIONS().length+'</span></button></li>').join('');
+  $('#qn').textContent=IDX.length+' documents · '+IDX.reduce((a,r)=>a+r.toc.length,0)+' sections · '+IDX.reduce((a,r)=>a+r.imgs,0).toLocaleString()+' screenshots';return}
+ const r=RC[c];$('#tree').innerHTML='<li><button class="ov" data-go="'+c+'" aria-current="'+(view.k==='region')+'">'+esc(r.name)+' overview</button></li>'+r.toc.map(([id,num,title,depth])=>row(c,id,num,title,depth,0,view.id===id)).join('');
+ $('#qn').textContent=r.toc.length+' sections · '+r.imgs+' screenshots · '+r.words.toLocaleString()+' words';};
+
+/* ---------- routing ---------- */
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
+const pane=t=>{document.querySelectorAll('[data-pane]').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))};
+const setScope=c=>{$('#scope').value=c==='sp'||c==='all'?'all':c};
+const route=async()=>{if(!IDX.length)return;const h=location.hash.slice(1);let m;
+ $('#aout')&&($('#aout').innerHTML='');
+ if(h.startsWith('f-')&&FBY[h.slice(2)])view={k:'feat',f:FBY[h.slice(2)]};
+ else if((m=h.match(/^([a-z]{2})-(s\d+)$/))&&RC[m[1]])view={k:'sec',c:m[1],id:m[2]};
+ else if(RC[h])view={k:'region',c:h};
+ else view={k:'all'};
+ drawRegs();setScope(cur());drawTree();pane('read');$('#read').scrollTop=0;window.scrollTo(0,0);
+ try{if(view.k==='all')showAll();else if(view.k==='feat')await showFeat(view.f);else if(view.k==='region')await showRegion(view.c);else await showSec(view.c,view.id)}
+ catch(e){$('#view').innerHTML='<p class="off">This part of the hub could not be loaded. Reload the page to try again.</p>'}};
+
+/* ---------- all regions ---------- */
+let diffOnly=true;
+const showAll=()=>{const R=REGIONS();
+ const mal=R.filter(r=>r.code!=='mw'&&r.tcFiles.length&&r.tcFiles.every(f=>f==='Malawi V2 Test Cases.xlsx'));
+ const norev=R.filter(r=>r.rev.length&&!r.rev.some(v=>v[4]));
+ const dupv=R.filter(r=>{const v=r.rev.map(x=>x[0]);return new Set(v).size<v.length});
+ const now=new Date(),fresh=R.map(r=>({r,d:fdate(r.last&&r.last[3])})).sort((a,b)=>(b.d||0)-(a.d||0));
+ const age=d=>d?Math.max(0,(now-d)/2.63e9):0,maxAge=Math.max(...fresh.map(x=>age(x.d)),1);
+ const tot=k=>R.reduce((a,r)=>a+r[k],0);
+ $('#view').innerHTML=`<div class="crumb">All regions</div>
+ <h2>Eight Betway sites, one place to see what each documents</h2>
+ <p class="lead">Every regional knowledge document, compared feature by feature. Click any dot to open that region's section, or a feature name to compare it across regions with AI.</p>
+ <div class="kp">${[[R.length,'regional documents'],[R.reduce((a,r)=>a+r.toc.length,0),'sections'],[tot('imgs').toLocaleString(),'screenshots'],[tot('words').toLocaleString(),'words']].map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('')}</div>
+ <h3 class="sh">Feature coverage by region</h3>
+ <div class="tg"><label><input type="checkbox" id="dif" ${diffOnly?'checked':''}> Only features that differ between regions</label><span class="meta" id="mxn"></span></div>
+ <div class="mx" id="mx"></div>
+ <p class="meta">Built from each document's section titles. A dash means the document has no section for that feature, which may be a documentation gap rather than a missing feature on the site.</p>
+ <h3 class="sh">Findings across the documents</h3>
+ <div class="hl">
+  <div><b>${mal.length}/${R.length}</b><div><h4>Test-case links point to the Malawi sheet</h4><p>${mal.length?esc(mal.map(r=>r.name).join(', '))+' link their test cases only to “Malawi V2 Test Cases.xlsx”.':'No region links only to the Malawi sheet.'} ${R.filter(r=>r.tcFiles.some(f=>f!=='Malawi V2 Test Cases.xlsx')).map(r=>esc(r.name)).join(', ')||'No region'} has its own sheets.</p></div></div>
+  <div><b>${norev.length}/${R.length}</b><div><h4>No reviewer recorded</h4><p>${esc(norev.map(r=>r.name).join(', ')||'None')} list no reviewer for any version in the revision history.</p></div></div>
+  <div><b>${dupv.length}</b><div><h4>Version label repeated</h4><p>${dupv.length?esc(dupv.map(r=>r.name+' ('+r.rev.map(x=>x[0]).filter((v,i,a)=>a.indexOf(v)!==i).join(', ')+')').join(', '))+' reuse a version number for a later revision.':'None found.'}</p></div></div>
+ </div>
+ <h3 class="sh">How recently each document was updated</h3>
+ <p class="meta" style="margin:0 0 8px">Latest preparation date in each revision history</p>
+ <div class="bars">${fresh.map(({r,d})=>'<button data-go="'+r.code+'"><span>'+esc(r.name)+' · '+esc(r.last?r.last[0]:'')+'</span><i class="'+(age(d)>12?'old':'')+'" style="width:'+Math.max(2,age(d)/maxAge*100).toFixed(1)+'%"></i><b>'+fmt(d)+'</b></button>').join('')}</div>
+ <p class="meta">Bar length is time since the last update; orange is more than a year.</p>
+ <h3 class="sh">Document health by region</h3>
+ <div class="scroll"><table class="ht stack"><thead><tr><th>Region</th><th>Version</th><th>Duplicate numbers</th><th>Step breaks</th><th>Empty sections</th><th>Sections with test cases</th></tr></thead><tbody>
+ ${R.map(r=>{const H=k=>r.health.find(h=>h.k===k)||{n:0};const tc=H('tc');return '<tr><td><a href="#'+r.code+'">'+esc(r.name)+'</a></td><td>'+esc(r.last?r.last[0]+' · '+fmt(fdate(r.last[3])):'')+'</td><td class="'+(H('dup').n?'w':'')+'">'+H('dup').n+'</td><td class="'+(H('steps').n?'w':'')+'">'+H('steps').n+'</td><td class="'+(H('empty').n?'w':'')+'">'+H('empty').n+'</td><td>'+tc.n+' of '+tc.of+'</td></tr>'}).join('')}
+ </tbody></table></div>`;
+ drawMx()};
+const drawMx=()=>{const R=REGIONS();const rows=FEAT.filter(f=>!diffOnly||f.n<R.length);let area='',h='';
+ for(const f of rows){if(f.area!==area){area=f.area;h+='<tr class="ar"><td colspan="'+(R.length+1)+'">'+esc(area)+'</td></tr>'}
+  h+='<tr><td><button data-go="f-'+slug(f.k)+'">'+esc(f.label)+'<small>'+f.n+'/'+R.length+'</small></button></td>'+R.map(r=>f.at[r.code]?'<td><button class="c y" data-go="'+r.code+'-'+f.at[r.code]+'" title="'+esc(f.label+' in '+r.name)+'" aria-label="'+esc(f.label+' in '+r.name)+'">●</button></td>':'<td><span class="c no" title="'+esc('Not in the '+r.name+' document')+'">–</span></td>').join('')+'</tr>'}
+ $('#mx').innerHTML='<table><thead><tr><th>Feature</th>'+R.map(r=>'<th><button data-go="'+r.code+'" title="'+esc(r.name)+'">'+r.code.toUpperCase()+'</button></th>').join('')+'</tr></thead><tbody>'+h+'</tbody></table>';
+ $('#mxn').textContent=diffOnly?rows.length+' of '+FEAT.length+' features shown':FEAT.length+' features';};
+
+/* ---------- one feature across regions ---------- */
+const showFeat=async f=>{const R=REGIONS();await Promise.all(Object.keys(f.at).map(load));
+ const cards=await Promise.all([...R].sort((a,b)=>!!f.at[b.code]-!!f.at[a.code]).map(async r=>{const id=f.at[r.code];if(!id)return '<div class="miss"><h4>'+esc(r.name)+'</h4><p class="meta">No section for this feature in the '+esc(r.name)+' document.</p></div>';
+  const s=(await load(r.code)).by[id];const p=s.blocks.find(b=>b.t==='p');
+  return '<div><h4>'+esc(r.name)+'</h4><p class="meta">'+esc((s.num?s.num+' ':'')+s.title)+' · '+s.imgs+' screenshots · '+s.words+' words</p><p>'+esc(p?plain(p.x).slice(0,180)+(plain(p.x).length>180?'…':''):'Groups sub-sections.')+'</p><button class="btn" data-go="'+r.code+'-'+id+'">Open section</button></div>'}));
+ $('#view').innerHTML=`<div class="crumb"><a href="#all">All regions</a> › ${esc(f.area)}</div>
+ <h2>${esc(f.label)} across regions</h2>
+ <p class="lead">Documented in ${f.n} of ${R.length} regional documents.</p>
+ <div class="acts"><button class="pri" data-cmp="${slug(f.k)}">Compare across regions with AI</button></div>
+ <div id="aout"></div><div class="fc">${cards.join('')}</div>`};
+
+/* ---------- region overview ---------- */
+const showRegion=async c=>{const r=RC[c];await load(c);const S=r.toc;
+ const kid=i=>S[i+1]&&S[i+1][3]>S[i][3];
+ const sub=i=>{let im=S[i][5];for(let j=i+1;j<S.length&&S[j][3]>S[i][3];j++)im+=S[j][5];return im};
+ let areas=S.map((t,i)=>({t,i,im:sub(i)}));
+ areas=c==='sp'?areas:areas.filter(a=>/^3\./.test(a.t[1])&&(a.t[3]===3||(a.t[3]===2&&!kid(a.i))));
+ areas=areas.sort((a,b)=>b.im-a.im).slice(0,10);const mx=Math.max(1,...areas.map(a=>a.im));
+ const H=r.health,tc=H.find(h=>h.k==='tc');const L=r.last;
+ $('#view').innerHTML=`<div class="crumb">${c==='sp'?'Shared guide':esc(L?L[2]+' · '+L[0]+' · updated '+fmt(fdate(L[3]))+' by '+L[1]+(L[4]?' · reviewed by '+L[4]:' · no reviewer recorded'):'')}</div>
+ <h2>${esc(r.name)}${c==='sp'?': markets for '+S.length+' sports':''}</h2>
+ <p class="lead">${c==='sp'?'The separate Sports guide: what each sport is, its popular Betway markets, and links to its test-case sheet.':'Every section of the '+esc(r.name)+' knowledge acquisition document, with its screenshots and test-case links.'} ${r.url?'Site: <a href="'+r.url+'" target="_blank" rel="noopener">'+esc(r.url.replace('https://',''))+'</a>':''}</p>
+ <div class="kp">${[[S.length,c==='sp'?'sports':'sections'],[r.imgs,'screenshots'],[r.words.toLocaleString(),'words'],[tc.n+' of '+tc.of,'sections link a test-case sheet']].map(([a,b])=>'<div><b>'+a+'</b><span>'+b+'</span></div>').join('')}</div>
+ <h3 class="sh">Where the detail sits</h3><p class="meta" style="margin:0 0 8px">Screenshots per ${c==='sp'?'sport':'feature area, including sub-sections'}</p>
+ <div class="bars">${areas.map(a=>'<button data-go="'+c+'-'+a.t[0]+'"><span>'+esc((a.t[1]?a.t[1]+' ':'')+a.t[2])+'</span><i style="width:'+(a.im/mx*100).toFixed(1)+'%"></i><b>'+a.im+'</b></button>').join('')}</div>
+ <h3 class="sh">Document health</h3><p class="meta" style="margin:0 0 8px">Checks run on the document's structure. Click a section to see it.</p>
+ <div class="hl">${H.map(h=>'<div class="'+(h.k==='tc'||!h.n?'ok':'')+'"><b>'+(h.k==='tc'?h.n+'/'+h.of:h.n)+'</b><div><h4>'+esc(h.title)+'</h4><p>'+esc(h.detail)+'</p><div class="chips">'+h.ids.slice(0,40).map(id=>cite(c+'-'+id)).join('')+'</div></div></div>').join('')}</div>
+ ${r.rev.length?'<h3 class="sh">Version history</h3><ol class="vh">'+r.rev.map(v=>'<li><b>'+esc(v[0])+'</b><span>'+esc(v[2])+'</span><span>'+esc(fmt(fdate(v[3])))+'</span></li>').join('')+'</ol>':''}`};
+
+/* ---------- section ---------- */
+const showSec=async(c,id)=>{const d=await load(c);const s=d.by[id];if(!s)return showRegion(c);const S=d.sections,i=S.indexOf(s);
+ const par=[];let dp=s.depth;for(let j=i-1;j>=0&&dp>1;j--)if(S[j].depth<dp){if(S[j].title!==nm(c))par.unshift(S[j]);dp=S[j].depth}
+ let body='',ul=false;
+ for(const b of s.blocks){if(b.t==='li'){if(!ul){body+='<ul>';ul=true}body+='<li>'+inl(b.x)+'</li>';continue}
+  if(ul){body+='</ul>';ul=false}
+  body+=b.t==='img'?'<button class="shot" data-img="'+b.src+'" aria-label="Enlarge screenshot"><img data-k="'+b.src+'" width="'+b.w+'" height="'+b.h+'" alt="Screenshot from '+esc(s.title)+'"></button>':'<p>'+inl(b.x)+'</p>'}
+ if(ul)body+='</ul>';
+ const sub=[];for(let j=i+1;j<S.length&&S[j].depth>s.depth;j++)sub.push(S[j]);const md0=Math.min(...sub.map(k=>k.depth));const kids=sub.filter(k=>k.depth===md0);
+ if(!s.blocks.length)body=kids.length?'<p>This section groups:</p><ul>'+kids.map(k=>'<li><a href="#'+c+'-'+k.id+'">'+esc((k.num?k.num+' ':'')+k.title)+'</a></li>').join('')+'</ul>':'<p class="off">This section is empty in the source document.</p>';
+ const tc=s.tc.length?'<div class="tc"><b>Test cases:</b>'+s.tc.map(t=>'<a href="'+esc(t.url)+'" target="_blank" rel="noopener">'+esc(t.label)+'</a>'+(t.file&&t.file!==t.label?' <span class="meta">('+esc(t.file)+')</span>':'')).join(' · ')+'</div>':(s.blocks.length?'<div class="tc no">No test-case sheet linked here yet.</div>':'');
+ const f=c==='sp'?null:featOf(c,s);const others=f?f.n-1:0;
+ const pv=S[i-1],nx=S[i+1];
+ $('#view').innerHTML=`<div class="crumb"><a href="#${c}">${esc(nm(c))}</a>${par.map(p=>' › <a href="#'+c+'-'+p.id+'">'+esc(p.title)+'</a>').join('')}</div>
+ <h2>${s.num?'<span style="color:var(--mute);font-weight:600">'+esc(s.num)+'</span> ':''}${esc(s.title)}</h2>
+ ${f?'<p class="meta" style="margin:-6px 0 14px">Also documented in '+others+' other region'+(others===1?'':'s')+' · <a href="#f-'+slug(f.k)+'">see all regions</a></p>':''}
+ ${s.blocks.length?'<div class="acts">'+(others?'<button class="pri" data-cmp="'+slug(f.k)+'">Compare across regions</button>':'')+[['tests','Generate test scenarios'],['pw','Draft a Playwright test'],['explain','Explain for a new joiner'],['quiz','Quiz me']].map(([k,l])=>'<button data-act="'+k+'"'+(k==='tests'&&!others?' class="pri"':'')+'>'+l+'</button>').join('')+'</div>':''}
+ <div id="aout"></div>${tc}<div class="body" id="body">${body}</div>
+ <div class="pn">${pv?'<button class="btn" data-go="'+c+'-'+pv.id+'">← '+esc((pv.num?pv.num+' ':'')+pv.title)+'</button>':'<span></span>'}${nx?'<button class="btn" data-go="'+c+'-'+nx.id+'">'+esc((nx.num?nx.num+' ':'')+nx.title)+' →</button>':''}</div>`;
+ if(terms().length)mark($('#body'));loadImgs(c,s)};
+const mark=el=>{const re=new RegExp('('+terms().map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(const n of ns){if(!re.test(n.data))continue;re.lastIndex=0;const f=document.createElement('span');f.innerHTML=esc(n.data).replace(re,'<mark>$1</mark>');n.replaceWith(f)}
+ const m=el.querySelector('mark');if(m)m.scrollIntoView({block:'center'})};
+
+/* ---------- AI ---------- */
+const SYS='You are the QA knowledge assistant for Betway\'s African websites (Synapse environment), built on the regional knowledge acquisition documents (South Africa, Botswana, Ghana, Malawi, Mozambique, Nigeria, Tanzania, Zambia) and a shared Sports markets guide. Use ONLY the excerpts provided. After each claim, cite the section id in square brackets exactly as given, like [za-s12]. When regions differ, name each region. If the excerpts do not cover the question, say so plainly; a feature missing from the excerpts is not proof the site lacks it. Keep answers short: a direct answer first, then bullets or numbered steps if useful.';
+const fail=e=>e&&e.code==='rate_limited'?'The assistant is busy; try again in a minute.':e&&e.code==='not_granted'?'AI access was not allowed for this page.':'The assistant could not answer: '+esc(e&&e.message||'unknown error');
+const addMsg=(cls,html)=>{const d=document.createElement('div');d.className='m '+cls+(cls==='a'?' md':'');d.innerHTML=html;$('#log').append(d);$('#log').scrollTop=1e9;return d};
+const ask=async q=>{if(!sample)return;$('#sug')?.remove();const scope=$('#scope').value;
+ addMsg('u',esc(q));const a=addMsg('a','<p class="meta">Searching '+(scope==='all'?'all documents':'the '+esc(nm(scope))+' document')+'…</p>');
+ try{await(scope==='all'?loadAll():load(scope));const all=scope==='all';const ctx=retrieve(q,scope,all?9:5);
+  if(view.k==='sec'&&view.c&&(all||view.c===scope)){const s=(await load(view.c)).by[view.id];if(s&&s.blocks.length&&!ctx.some(d=>d.s===s))ctx.push({c:view.c,s})}
+  const msg=SYS+'\n\nDocument excerpts:\n\n'+(ctx.map(d=>excerpt(d.c,d.s,all?1700:3200)).join('\n\n---\n\n')||'(no matching sections)')+'\n\nQuestion: '+q;
+  const r=await sample([...hist.slice(-4),{role:'user',content:msg}],{cache:false,onText:({text})=>{a.innerHTML=md(text);$('#log').scrollTop=1e9}});
+  a.innerHTML=md(r.text);hist.push({role:'user',content:q},{role:'assistant',content:r.text});
+  if(ctx.length)a.insertAdjacentHTML('beforeend','<p class="meta" style="margin-top:6px">Searched: '+ctx.map(d=>cite(d.c+'-'+d.s.id)).join('')+'</p>')}
+ catch(e){a.innerHTML='<p class="off">'+fail(e)+'</p>'}};
+const panel=(title)=>{const box=$('#aout');box.innerHTML='<div class="out"><button class="x" aria-label="Close">×</button><h4>'+esc(title)+'</h4><div class="md" id="ao"><p class="meta">Reading…</p></div></div>';box.scrollIntoView({block:'nearest'});return $('#ao')};
+const stream=async(p,ao,opts={})=>{try{const r=await sample(p,{...opts,onText:({text})=>{ao.innerHTML=md(text)}});ao.innerHTML=md(r.text)}catch(e){ao.innerHTML='<p class="off">'+fail(e)+'</p>'}};
+const ACT={
+ explain:['Explain for a new joiner','Explain this feature to a QA engineer joining the Betway team this week, in under 160 words: what it does for the player, where to find it, and the 3 things most worth watching when testing it.'],
+ tests:['Test scenarios','Write 10 to 14 test scenarios for this feature. Group them under the headings Positive, Negative and Edge cases. Each as one bullet: "TC-n: scenario — expected result". Add "(automate)" after the ones that suit regression automation. Base them only on behaviour the section describes; mark anything assumed "(assumption)".'],
+ pw:['Playwright draft','Draft a Playwright test in TypeScript for the main flow this section describes. Use getByRole and getByText with the button and label names the section mentions; write // TODO where a selector or test data is unknown. Give the code in one code block, then at most 3 short bullets on what to confirm before running it.']};
+const act=async k=>{if(!sample)return;const c=view.c,s=(await load(c)).by[view.id];
+ if(k==='quiz')return quiz(c,s);
+ const ao=panel(ACT[k][0]+' · AI draft from this section');
+ stream('Section ['+c+'-'+s.id+'] '+(s.num||'')+' '+s.title+' of the Betway '+nm(c)+' QA knowledge document:\n\n'+textOf(s).slice(0,9000)+'\n\nTask: '+ACT[k][1]+' Write in plain English, no preamble.',ao,{modelTier:k==='explain'?'quick':'default'})};
+const compare=async key=>{if(!sample)return;const f=FBY[key];const ao=panel('Compare “'+f.label+'” across regions · AI summary');
+ await Promise.all(Object.keys(f.at).map(load));
+ const ex=await Promise.all(Object.entries(f.at).map(async([c,id])=>excerpt(c,(await load(c)).by[id],2400)));
+ const miss=REGIONS().filter(r=>!f.at[r.code]).map(r=>r.name);
+ stream(SYS+'\n\nThese excerpts describe the feature "'+f.label+'" in each region\'s document.'+(miss.length?' The documents for '+miss.join(', ')+' have no section for it.':'')+'\n\n'+ex.join('\n\n---\n\n')+'\n\nTask: compare how this feature is documented across the regions. Start with one sentence on what is common. Then a bullet per region covering only what differs (steps, options, rules, limits, naming, screens). Then "Gaps": regions whose section is thin or missing, and anything QA should confirm on the live site. Cite every point. Under 300 words.',ao)};
+const quiz=async(c,s)=>{const ao=panel('Quiz · from this section');ao.innerHTML='<p class="meta">Writing 3 questions…</p>';
+ const p='From this section of the Betway '+nm(c)+' QA document, write 3 multiple-choice questions that check a tester understood it. Return JSON: {"questions":[{"q":"...","options":["a","b","c","d"],"answer":0,"why":"one sentence"}]} where answer is the index of the correct option.\n\nSection '+(s.num||'')+' '+s.title+':\n'+textOf(s).slice(0,7000);
+ try{const v=await sample.json(p);const qs=(v&&v.questions||[]).slice(0,3);if(!qs.length)throw{message:'no questions returned'};
+  ao.innerHTML=qs.map((q,i)=>'<div class="qz" data-a="'+(+q.answer)+'"><p><b>'+(i+1)+'. '+esc(q.q)+'</b></p>'+(q.options||[]).map((o,j)=>'<button class="btn" data-o="'+j+'">'+esc(o)+'</button>').join('')+'<p class="meta" hidden>'+esc(q.why||'')+'</p></div>').join('')}
+ catch(e){ao.innerHTML='<p class="off">'+fail(e)+'</p>'}};
+
+/* lightbox */
+let lbSrc=null;
+const openLb=src=>{lbSrc=src;$('#lbi').src=URLS[src]||'';const s=view.k==='sec'&&DATA[view.c]?null:null;$('#lbt').textContent=$('#view h2')?.textContent||'Screenshot';$('#lbm').textContent='Screenshot from the '+nm(view.c)+' document';$('#lbo').innerHTML='';$('#lba').style.display=sample&&imgOK?'':'none';$('#dlg').showModal()};
+const explainShot=async()=>{const o=$('#lbo');o.innerHTML='<p class="meta">Looking at the screen…</p>';
+ try{const blob=BLOBS[lbSrc];if(!blob)throw{message:'screenshot not loaded yet'};const s=(await load(view.c)).by[view.id];
+  const r=await sample('This is a screenshot from the Betway '+nm(view.c)+' website, from the QA document section "'+(s?(s.num||'')+' '+s.title:'')+'". Section text for context:\n'+(s?textOf(s).slice(0,2500):'')+'\n\nIn under 140 words: say what this screen shows, list the controls a tester should check on it, and name 3 checks worth automating. Plain English, no preamble.',{images:[blob],onText:({text})=>{o.innerHTML=md(text)}});o.innerHTML=md(r.text)}
+ catch(e){o.innerHTML='<p class="off">'+fail(e)+'</p>'}};
+
+/* events */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.go){e.preventDefault();$('#dlg').open&&$('#dlg').close();go(t.dataset.go);return}
+ if(t.dataset.cmp)return compare(t.dataset.cmp);
+ if(t.dataset.act)return act(t.dataset.act);
+ if(t.dataset.img)return openLb(t.dataset.img);
+ if(t.dataset.t)return pane(t.dataset.t);
+ if(t.classList.contains('x'))return $('#aout').innerHTML='';
+ if(t.hasAttribute('data-copy')){navigator.clipboard?.writeText(t.nextElementSibling.textContent).then(()=>t.textContent='Copied',()=>t.textContent='Select and copy');return}
+ if(t.dataset.o!=null){const q=t.closest('.qz');const ok=+q.dataset.a;q.querySelectorAll('button').forEach((b,j)=>{b.disabled=true;if(j===ok){b.style.background='var(--g)';b.style.color='#fff'}else if(b===t)b.style.borderColor='#e4002b'});q.querySelector('p[hidden]').hidden=false;return}
+ if(t.dataset.q){pane('ai');ask(t.dataset.q)}});
+document.addEventListener('change',e=>{if(e.target.id==='dif'){diffOnly=e.target.checked;drawMx()}});
+$('#lbc').onclick=()=>$('#dlg').close();$('#lba').onclick=explainShot;
+let qt;$('#q').addEventListener('input',e=>{query=e.target.value;clearTimeout(qt);qt=setTimeout(()=>{drawTree();if(view.k==='sec')showSec(view.c,view.id)},250)});
+$('#ask').addEventListener('submit',e=>{e.preventDefault();const v=$('#qa').value.trim();if(!v)return;$('#qa').value='';ask(v)});
+$('#qa').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#ask').requestSubmit()}});
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(hh);ro.observe($('.top'));
+const SUG=['Which regions document Auto Cash Out, and how does it work?','How is the cash-out offer calculated?','Which bets do not qualify for Bet Saver?','What markets are available for cricket?'];
+$('#sug').innerHTML='<p class="meta" style="margin:0">Try one:</p>'+SUG.map(q=>'<button data-q="'+esc(q)+'">'+esc(q)+'</button>').join('');
+
+fetch('index.json').then(r=>r.json()).then(ix=>{IDX=ix;ix.forEach(r=>{RC[r.code]=r;r.tcFiles=[...new Set((r.health.find(h=>h.k==='tc').detail.match(/“([^”]+)”/g)||[]).map(x=>x.slice(1,-1)))]});
+ $('#scope').innerHTML='<option value="all">All documents</option>'+ix.map(r=>'<option value="'+r.code+'">'+esc(r.name)+'</option>').join('');
+ buildFeat();route()}).catch(()=>{$('#view').innerHTML='<p class="off">The hub data could not be loaded. Reload the page to try again.</p>'});
+
+/* Self-hosted AI: the page talks to its own server at api/ai, which holds the API key. */
+const b2b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+const post=async(body,signal)=>{const r=await fetch('api/ai',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal});
+ if(r.status===429)throw{code:'rate_limited',message:'busy'};
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw{code:'error',message:m||('server error '+r.status)}}return r};
+const toMsgs=input=>typeof input==='string'?[{role:'user',content:input}]:input;
+const remote=async(input,opts={})=>{const images=opts.images?await Promise.all(opts.images.map(b2b64)):[];
+ const r=await post({messages:toMsgs(input),images,tier:opts.modelTier||'default'},opts.signal);
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',err=null;
+ for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;
+   let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
+   if(j.error){err=j.error.message||'AI error';continue}
+   const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+   if(t){text+=t;opts.onText&&opts.onText({text,delta:t})}}}
+ if(!text&&err)throw{code:'error',message:err};return{text,truncated:false}};
+remote.json=async(input,opts={})=>{const r=await post({messages:toMsgs(input),json:true,tier:opts.modelTier||'default'},opts.signal);const {text}=await r.json();
+ return JSON.parse(String(text).replace(/^```(?:json)?\s*|\s*```$/g,''))};
+remote.limits=async()=>({images:true});
+(async()=>{const c=window.claude;
+ if(c&&c.use)sample=await c.use('sample');
+ else{try{const r=await fetch('api/status');if(r.ok&&(await r.json()).ai)sample=remote}catch(e){}}
+ if(!sample){$('#sug')&&($('#sug').innerHTML='<p class="off">The AI assistant is not available in this view. Browsing, search and the feature matrix still work.</p>');$('#ask').style.display='none';document.body.classList.add('noai');return}
+ try{imgOK=!!(await sample.limits()).images}catch(e){}})();
+}
+</script>
+</body>
+</html>

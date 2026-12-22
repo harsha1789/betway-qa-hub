@@ -1,0 +1,20 @@
+# Client documents: keep local, never commit
+/public/b/
+/public/d/
+/public/index.json
+/docs/
+*.docx
+*.xlsx
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Packaged copies
+*.zip
+/delivery/app/
+
+# OS / tooling
+node_modules/
+.DS_Store
